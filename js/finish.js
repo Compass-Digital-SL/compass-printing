@@ -62,6 +62,8 @@ export async function initLamp() {
   range.addEventListener('input', () => { touched = true; goal = [(range.value / 100 - .5) * 2.8, .35]; kick(); });
   cv.addEventListener('pointermove', e => { touched = true; const r = cv.getBoundingClientRect(); goal = [((e.clientX - r.left) / r.width - .5) * 2.8, (.5 - (e.clientY - r.top) / r.height) * 2]; range.value = Math.round((goal[0] / 2.8 + .5) * 100); kick(); });
 
+  // Setting up the shader is the heaviest work on the page, so wait until the lamp is about to be seen.
+  await new Promise(ok => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: '100% 0px' }).observe(cv));
   const gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) return fallback();
   await document.fonts.load('900 178px "Sofia Sans Extra Condensed"');
